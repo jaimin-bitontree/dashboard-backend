@@ -14,7 +14,7 @@ exports.signup = async (req, res) => {
     if (user.rows.length > 0) {
       return res
         .status(400)
-        .json({ message: 'user is already exits', success: false });
+        .json({ message: 'Account already exists. Try logging in instead.', success: false });
     }
     const password_hash = await bcrypt.hash(password, 10);
     await pool.query(
@@ -23,12 +23,12 @@ exports.signup = async (req, res) => {
     );
     return res
       .status(201)
-      .json({ message: 'user successfully stored', success: true });
+      .json({ message: 'User created successfully.', success: true });
   } catch (error) {
     console.log('signup error: ', error);
     return res
       .status(400)
-      .json({ message: 'Can not register user', success: false });
+      .json({ message: 'Registration failed. Please try again.', success: false });
   }
 };
 
@@ -41,13 +41,13 @@ exports.login = async (req, res) => {
       emailLower,
     ]);
     if (isExit.rows.length === 0) {
-      return res.status(404).json({ message: 'User Not Exits' });
+      return res.status(404).json({ message: 'User not found.' });
     }
     const user = isExit.rows[0];
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({
-        message: 'Password not correct',
+        message: 'The password you entered is incorrect.',
       });
     }
     const payload = {
@@ -80,7 +80,7 @@ exports.resetPassword = async (req, res) => {
     ]);
     if (result.rows.length === 0) {
       return res.status(404).json({
-        message: 'user not found',
+        message: 'User not found.',
         success: false,
       });
     }
@@ -123,7 +123,7 @@ exports.requestForgotPassword = async (req, res) => {
     );
     if (result.rows.length === 0) {
       return res.status(404).json({
-        message: 'user not found signup first',
+        message: 'User not found signup first',
         success: false,
       });
     }
@@ -162,13 +162,13 @@ exports.requestForgotPassword = async (req, res) => {
     });
     console.log('Email preview:', nodemailer.getTestMessageUrl(info));
     return res.status(200).json({
-      message: 'email successfully sent',
+      message: 'We’ve sent you an email.',
       success: true,
     });
   } catch (error) {
     console.log('error in sending email', error);
     return res.status(500).json({
-      message: 'email can not sent successfullu',
+      message: 'Failed to send email. Please try again.',
       success: false,
     });
   }
@@ -179,7 +179,7 @@ exports.forgotPassword = async (req, res) => {
     const { token, newPassword } = req.body;
     if (!token) {
       return res.status(404).json({
-        message: 'token not found',
+        message: 'Access token not found.',
         success: false,
       });
     }
@@ -198,7 +198,7 @@ exports.forgotPassword = async (req, res) => {
     );
     if (userResult.rowCount === 0) {
       return res.status(400).json({
-        message: 'user not found',
+        message: 'User not found',
         success: false,
       });
     }
